@@ -1,13 +1,16 @@
 <?php
-declare (strict_types=1);
+
+declare(strict_types=1);
 
 namespace App\Validators;
 
 use Respect\Validation\ValidatorBuilder as v;
 use Respect\Validation\Exceptions\ValidationException;
 
-final class PacienteValidator {
-    private function reglas(): array {
+final class PacienteValidator
+{
+    private function reglas(): array
+    {
         return [
             'cedula' => [
                 'regla' => v::stringType()
@@ -28,9 +31,9 @@ final class PacienteValidator {
             ],
             'username' => [
                 'regla' => v::stringType()
-                ->notBlank()
-                ->length(v::between(8, 16))
-                ->regex('/^[a-z0-9]{8,16}$/'),
+                    ->notBlank()
+                    ->length(v::between(8, 16))
+                    ->regex('/^[a-z0-9]{8,16}$/'),
                 'mensaje' => 'El username debe tener entre 8 y 16 caracteres y solo letras minúsculas y números, sin espacios.',
             ],
             'password' => [
@@ -49,21 +52,39 @@ final class PacienteValidator {
         ];
     }
 
-    public function validate(array $data): array {
+    public function validate(array $data): array
+    {
+        return $this->validarCampos($data, array_keys($this->reglas()));
+    }
+
+    public function validateUpdate(array $data): array
+    {
+        return $this->validarCampos($data, ['nombre_completo', 'fecha_nacimiento', 'telefono']);
+    }
+
+    private function validarCampos(array $data, array $campos): array
+    {
+        $reglas = $this->reglas();
         $errores = [];
 
-        foreach ($this->reglas() as $campo => $config) {
+        foreach ($campos as $campo) {
             $valor = $data[$campo] ?? null;
-            $regla = $config['regla'];
-            $mensaje = $config['mensaje'];
             if ($campo === 'telefono' && ($valor === null || $valor === "")) {
-                continue; // Permitir que el campo teléfono sea opcional
+                continue;
             }
-            if ($regla->validate($valor)->hasFailed()) {
-                $errores[$campo] = $mensaje;
+            if ($reglas[$campo]['regla']->validate($valor)->hasFailed()) {
+                $errores[$campo] = $reglas[$campo]['mensaje'];
+            } elseif ($campo === 'fecha_nacimiento' && $this->esFutura($valor)) {
+                $errores[$campo] = 'La fecha de nacimiento no puede ser futura.';
             }
         }
 
         return $errores;
+    }
+
+    private function esFutura(mixed $valor): bool
+    {
+        $fecha = \DateTimeImmutable::createFromFormat('!Y-m-d', (string) $valor);
+        return $fecha !== false && $fecha > new \DateTimeImmutable('today');
     }
 }

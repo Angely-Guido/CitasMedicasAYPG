@@ -1,5 +1,7 @@
 <?php
+
 namespace App\controllers;
+
 use App\Models\PacienteModel;
 use App\Models\User;
 use Illuminate\Database\QueryException;
@@ -7,14 +9,13 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-class Paciente {
-  
+class Paciente
+{
 
-    public function __construct(private ContainerInterface $container) {
-        
-    }
+    public function __construct(private ContainerInterface $container) {}
 
-    public function read(Request $request, Response $response, array $args): Response {
+    public function read(Request $request, Response $response, array $args): Response
+    {
         $this->container->get('eloquent');
         if (isset($args['id'])) {
             $paciente = PacienteModel::query()
@@ -34,7 +35,8 @@ class Paciente {
         return $this->json($response, ['data' => $pacientes], 200);
     }
 
-    public function filter(Request $request, Response $response, array $args): Response {
+    public function filter(Request $request, Response $response, array $args): Response
+    {
         $this->container->get('eloquent');
         //?? coalescing operator to provide default values if offset or limit are not provided
         $offset = filter_var($args['offset'] ?? 0, FILTER_VALIDATE_INT);
@@ -84,7 +86,8 @@ class Paciente {
         ], 200);
     }
 
-    public function create(Request $request, Response $response, array $args): Response {
+    public function create(Request $request, Response $response, array $args): Response
+    {
         $data = $request->getParsedBody();
         $data = is_array($data) ? $data : [];
 
@@ -93,10 +96,10 @@ class Paciente {
         $fullName = trim((string) ($data['nombre_completo'] ?? ''));
         $birth_date = trim((string) ($data['fecha_nacimiento'] ?? ''));
         $phone = isset($data['telefono']) ? trim((string) $data['telefono']) : null;
-        
+
         $username = trim((string) ($data['username'] ?? ''));
         $password = (string) ($data['password'] ?? '');
-        
+
 
         if ($cedula === '' || mb_strlen($cedula) > 20) {
             $errors['cedula'] = 'Es obligatoria y debe tener máximo 20 caracteres.';
@@ -164,7 +167,8 @@ class Paciente {
         return $this->json($response, ['data' => $paciente->toArray()], 201);
     }
 
-    public function update(Request $request, Response $response, array $args): Response {
+    public function update(Request $request, Response $response, array $args): Response
+    {
         // Implementation for updating a Paciente record would go here.
         $eloquent = $this->container->get('eloquent');
         if (isset($args['id'])) {
@@ -176,8 +180,6 @@ class Paciente {
 
             $data = $request->getParsedBody();
             $data = is_array($data) ? $data : [];
-/*             var_dump($data); // Debugging line to inspect the parsed body data
-            die(); // Stop execution for debugging purposes */
 
             if (isset($data['nombre_completo'])) {
                 $fullName = trim((string) $data['nombre_completo']);
@@ -186,7 +188,7 @@ class Paciente {
                 }
                 $paciente->nombre_completo = $fullName;
             }
-            if (isset($data['telefono'])) {
+            if (array_key_exists('telefono', $data)) {
                 $phone = trim((string) $data['telefono']);
                 if ($phone !== '' && mb_strlen($phone) > 20) {
                     return $this->json($response, ['error' => 'Teléfono inválido.'], 422);
@@ -206,8 +208,9 @@ class Paciente {
             return $this->json($response, ['data' => $paciente->toArray()], 200);
         }
     }
-    public function delete(Request $request, Response $response, array $args): Response {
-        
+    public function delete(Request $request, Response $response, array $args): Response
+    {
+
         $eloquent = $this->container->get('eloquent');
         if (isset($args['id'])) {
             $paciente = PacienteModel::find($args['id']);
@@ -216,22 +219,30 @@ class Paciente {
                 return $this->json($response, ['error' => 'Paciente no encontrado.'], 404);
             }
 
-            // Verificar si el paciente tiene citas asignadas
-            $citasCount = $eloquent->table('citas')
+            $programadas = $eloquent->table('citas')
+                ->where('paciente_id', $paciente->id)
+                ->where('estado', 'Programada')
+                ->count();
+
+            if ($programadas > 0) {
+                return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene citas programadas.'], 409);
+            }
+
+            $historial = $eloquent->table('citas')
                 ->where('paciente_id', $paciente->id)
                 ->count();
 
-            if ($citasCount > 0) {
-                return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene citas asignadas.'], 409);
+            if ($historial > 0) {
+                return $this->json($response, ['error' => 'No se puede eliminar el paciente porque tiene historial de citas (completadas o canceladas).'], 409);
             }
 
             $eloquent->connection()->transaction(static function () use ($paciente): void {
                 // Obtener el ID del usuario asociado antes de eliminar el paciente
                 $usuarioId = $paciente->usuario_id;
-                
+
                 // Eliminar el paciente
                 $paciente->delete();
-                
+
                 // Eliminar el usuario relacionado
                 if ($usuarioId !== null) {
                     $usuario = User::find($usuarioId);
@@ -244,7 +255,8 @@ class Paciente {
             return $this->json($response, ['message' => 'Paciente y usuario eliminados exitosamente.'], 200);
         }
     }
-    private function json(Response $response, array $payload, int $status): Response {
+    private function json(Response $response, array $payload, int $status): Response
+    {
         $response->getBody()->write(json_encode(
             $payload,
             JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
