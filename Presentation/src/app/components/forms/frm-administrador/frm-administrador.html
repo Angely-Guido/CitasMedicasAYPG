@@ -1,0 +1,45 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold!">{{ titulo }}</h2>
+<mat-divider class="border-2"></mat-divider>
+
+<mat-dialog-content>
+    <form id="frmAdministrador" [formRoot]="frmAdministrador" class="grid gap-4 py-2">
+        <mat-form-field appearance="outline">
+            <mat-label>Nombre completo</mat-label>
+            <input matInput placeholder="Nombre del administrativo" [formField]="frmAdministrador.nombre_completo" />
+            @if (frmAdministrador.nombre_completo().touched() && frmAdministrador.nombre_completo().invalid()) {
+            @for(error of frmAdministrador.nombre_completo().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        @if (!isEditing) {
+        <mat-form-field appearance="outline">
+            <mat-label>Usuario</mat-label>
+            <input matInput placeholder="Nombre de usuario" [formField]="frmAdministrador.username!" />
+            @if (frmAdministrador.username!().touched() && frmAdministrador.username!().invalid()) {
+            @for(error of frmAdministrador.username!().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Contraseña</mat-label>
+            <input matInput type="password" placeholder="Contraseña" [formField]="frmAdministrador.password!" />
+            @if (frmAdministrador.password!().touched() && frmAdministrador.password!().invalid()) {
+            @for(error of frmAdministrador.password!().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+        }
+    </form>
+</mat-dialog-content>
+
+<mat-divider class="border-2"></mat-divider>
+<mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="false">Cancelar</button>
+    <button mat-flat-button color="primary" type="submit" form="frmAdministrador"
+        [disabled]="frmAdministrador().invalid()">Guardar</button>
+</mat-dialog-actions>

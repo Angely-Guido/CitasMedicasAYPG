@@ -52,7 +52,8 @@ export class App {
     {label: 'Medicos', icon: 'group', route:'medico', rol : [Roles.Admin]},
     {label: 'Pacientes', icon: 'person', route:'paciente', rol :[Roles.Admin]},
     {label: 'Nueva Cita', icon: 'calendar_month', route:'cita', rol :[Roles.Admin, Roles.Medico, Roles.Paciente]},
-    {label: 'Cancelar Cita', icon: 'event_busy', route: 'cancelarcita', rol: [Roles.Admin, Roles.Medico, Roles.Paciente]}
+    {label: 'Cancelar Cita', icon: 'event_busy', route: 'cancelarcita', rol: [Roles.Admin, Roles.Medico, Roles.Paciente]},
+    {label: 'Administrativos', icon: 'admin_panel_settings', route:'admin', rol :[Roles.Admin]}
   ]);
   loggout(){
     this.authService.loggout();
