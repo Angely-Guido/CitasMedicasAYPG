@@ -50,7 +50,7 @@ export class App {
     // rol: roles que ven la opción (deben coincidir con data.roles de app.routes.ts)
     {label: 'Inicio', icon: 'home', route:'home', rol :[Roles.Admin, Roles.Medico, Roles.Paciente]},
     {label: 'Medicos', icon: 'group', route:'medico', rol : [Roles.Admin]},
-    {label: 'Pacientes', icon: 'person', route:'paciente', rol :[Roles.Admin, Roles.Medico]},
+    {label: 'Pacientes', icon: 'person', route:'paciente', rol :[Roles.Admin]},
     {label: 'Nueva Cita', icon: 'calendar_month', route:'cita', rol :[Roles.Admin, Roles.Medico, Roles.Paciente]},
     {label: 'Cancelar Cita', icon: 'event_busy', route: 'cancelarcita', rol: [Roles.Admin, Roles.Medico, Roles.Paciente]}
   ]);
