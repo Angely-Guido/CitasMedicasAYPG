@@ -59,5 +59,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
 
     $api->group('/usuarios', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('/{id}/perfil', Usuario::class . ':perfil');
+        $endpoint->patch('/{id}/password', Usuario::class . ':cambiarPassword');
+        $endpoint->patch('/{id}/reset-password', Usuario::class . ':resetearPassword');
     });
 });

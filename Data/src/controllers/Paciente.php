@@ -53,6 +53,7 @@ class Paciente {
         $query = PacienteModel::query()
             ->select([
                 'pacientes.id',
+                'pacientes.usuario_id',
                 'pacientes.cedula',
                 'pacientes.nombre_completo',
                 'pacientes.fecha_nacimiento',

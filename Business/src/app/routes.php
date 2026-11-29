@@ -36,6 +36,13 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Administrador::class . ':delete');
     })->add(new RoleMiddleware([RoleMiddleware::ADMIN]));
 
+        $api->group('/usuarios', function(RouteCollectorProxy $endpoint) {
+        $endpoint->patch('/password', Usuario::class . ':changePassword')
+            ->add(new RoleMiddleware([RoleMiddleware::ADMIN, RoleMiddleware::MEDICO, RoleMiddleware::PACIENTE]));
+        $endpoint->patch('/reset-password/{id}', Usuario::class . ':resetPassword')
+            ->add(new RoleMiddleware([RoleMiddleware::ADMIN]));
+    });
+
     $api->group('/citas', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('/filter/{offset}/{limit}', Citas::class . ':filter')
             ->add(new RoleMiddleware([RoleMiddleware::ADMIN]));

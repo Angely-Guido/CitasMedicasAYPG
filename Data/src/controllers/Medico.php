@@ -42,7 +42,7 @@ class Medico {
         $limit = filter_var($args['limit'] ?? 20, FILTER_VALIDATE_INT);
 
         if ($offset === false || $offset < 0 || $limit === false || $limit < 1 || $limit > 100) {
-           return $this->json($response,
+        return $this->json($response,
                 ['error' => 'El offset debe ser mayor o igual a 0 y el límite deber estar entre 1 y 100'],
                 422);
         }
@@ -54,6 +54,7 @@ class Medico {
         $query = MedicoModel::query()
             ->select([
                 'medicos.id',
+                'medicos.usuario_id',
                 'medicos.nombre_completo',
                 'medicos.especialidad_id',
                 'especialidades.nombre as especialidad_nombre',
