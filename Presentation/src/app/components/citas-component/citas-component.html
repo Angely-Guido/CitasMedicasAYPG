@@ -1,1 +1,160 @@
-<p>citas-component works!</p>
+<mat-card class="bg-black" appearance="outlined">
+    <div class="p-6 bg-white border-4 border-gray-200 rounded-lg shadow-sm">
+        <mat-card-header class="bg-gray-200 h-13 justify-center">
+            <mat-card-title class="font-extrabold! text-[1.5rem]!">
+                {{ esAdmin() ? 'Gestión de Citas' : 'Mis Citas' }}
+            </mat-card-title>
+        </mat-card-header>
+        <mat-card-content class="relative overflow-x-auto shadow-sm sm:rounded-lg">
+            <mat-expansion-panel [expanded]="panelFilterState()" hideToggle (opened)="panelFilterState.set(true)"
+                (closed)="panelFilterState.set(false); onFilterClose();" class="mb-2! mt-2!">
+                <mat-expansion-panel-header>
+                    <mat-panel-title> Filtrar - Click para {{panelFilterState() ? 'cerrar' : 'abrir'}}
+                    </mat-panel-title>
+                </mat-expansion-panel-header>
+                <div class="flex flex-wrap gap-4 pt-2">
+                    <mat-form-field>
+                        <mat-label>Estado</mat-label>
+                        <select matNativeControl [value]="filtro().estado" (change)="setFiltro('estado', $event)">
+                            <option value="">Todos</option>
+                            @for (e of estados; track e.valor) {
+                            <option [value]="e.valor">{{ e.texto }}</option>
+                            }
+                        </select>
+                    </mat-form-field>
+
+                    @if (esAdmin()) {
+                    <mat-form-field>
+                        <mat-label>Médico</mat-label>
+                        <select matNativeControl [value]="filtro().medico_id" (change)="setFiltro('medico_id', $event)">
+                            <option value="">Todos</option>
+                            @for (m of medicos(); track m.id) {
+                            <option [value]="m.id">{{ m.nombre_completo }}</option>
+                            }
+                        </select>
+                    </mat-form-field>
+
+                    <mat-form-field>
+                        <mat-label>Paciente</mat-label>
+                        <select matNativeControl [value]="filtro().paciente_id" (change)="setFiltro('paciente_id', $event)">
+                            <option value="">Todos</option>
+                            @for (p of pacientes(); track p.id) {
+                            <option [value]="p.id">{{ p.nombre_completo }}</option>
+                            }
+                        </select>
+                    </mat-form-field>
+                    }
+
+                    <mat-form-field>
+                        <mat-label>Desde</mat-label>
+                        <input matInput type="date" [value]="filtro().desde" (change)="setFiltro('desde', $event)">
+                    </mat-form-field>
+
+                    <mat-form-field>
+                        <mat-label>Hasta</mat-label>
+                        <input matInput type="date" [value]="filtro().hasta" (change)="setFiltro('hasta', $event)">
+                    </mat-form-field>
+                </div>
+            </mat-expansion-panel>
+
+            @if (errorListado(); as mensaje) {
+            <p class="text-red-700 font-medium my-2">{{ mensaje }}</p>
+            }
+
+            <table mat-table [dataSource]="dataSource()" class="mat-shadow-2">
+
+                <ng-container matColumnDef="id">
+                    <th mat-header-cell *matHeaderCellDef> id. </th>
+                    <td mat-cell *matCellDef="let cita"> {{cita.id}} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="fecha_hora">
+                    <th mat-header-cell *matHeaderCellDef> Fecha y hora </th>
+                    <td mat-cell *matCellDef="let cita"> {{ formatearFecha(cita.fecha_hora) }} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="paciente">
+                    <th mat-header-cell *matHeaderCellDef> Paciente </th>
+                    <td mat-cell *matCellDef="let cita"> {{cita.paciente}} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="medico">
+                    <th mat-header-cell *matHeaderCellDef> Médico </th>
+                    <td mat-cell *matCellDef="let cita"> {{cita.medico}} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="motivo">
+                    <th mat-header-cell *matHeaderCellDef> Motivo </th>
+                    <td mat-cell *matCellDef="let cita"> {{cita.motivo || '—'}} </td>
+                </ng-container>
+
+                <ng-container matColumnDef="estado">
+                    <th mat-header-cell *matHeaderCellDef> Estado </th>
+                    <td mat-cell *matCellDef="let cita">
+                        <span [class]="claseEstado(cita.estado)">{{ etiquetaEstado(cita.estado) }}</span>
+                    </td>
+                </ng-container>
+
+                <!-- Botonera Column -->
+                <ng-container matColumnDef="botonera">
+                    <th mat-header-cell *matHeaderCellDef style="text-align: center;">
+                        @if (esAdmin()) {
+                        <button (click)="onCreate();" aria-label="Nueva cita"
+                            class="text-white bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 font-medium rounded-lg text-sm px-10 py-0.5 dark:bg-blue-600 dark:hover:bg-blue-700 focus:outline-none dark:focus:ring-blue-800 cursor-pointer">
+                            <mat-icon class="font-bold!">add</mat-icon>
+                        </button>
+                        } @else {
+                        Acciones
+                        }
+                    </th>
+                    <td mat-cell *matCellDef="let cita">
+                        <div class="flex gap-1 justify-center">
+                            @if (esAdmin() && cita.estado === 'Programada') {
+                            <button aria-label="Editar cita" title="Editar" (click)="onEdit(cita);"
+                                class="flex content-center items-center focus:outline-none text-white bg-yellow-400 hover:bg-yellow-500 focus:ring-4 focus:ring-yellow-300 font-medium rounded-lg text-sm px-2 py-1 cursor-pointer">
+                                <mat-icon>edit</mat-icon></button>
+                            }
+                            @if (cita.estado === 'Programada' && (esAdmin() || esMedico())) {
+                            <button aria-label="Marcar como atendida" (click)="onAtender(cita);"
+                                [disabled]="esFutura(cita)"
+                                [title]="esFutura(cita) ? 'Aún no se puede marcar como atendida' : 'Marcar como atendida'"
+                                class="flex content-center items-center focus:outline-none text-white bg-green-600 hover:bg-green-700 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-2 py-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                                <mat-icon>check_circle</mat-icon></button>
+                            }
+                            @if (cita.estado === 'Programada' && (esAdmin() || esPaciente())) {
+                            <button aria-label="Cancelar cita" title="Cancelar cita" (click)="onCancel(cita);"
+                                class="flex content-center items-center focus:outline-none text-white bg-orange-600 hover:bg-orange-700 focus:ring-4 focus:ring-orange-300 font-medium rounded-lg text-sm px-2 py-1 cursor-pointer">
+                                <mat-icon>event_busy</mat-icon></button>
+                            }
+                            @if (esAdmin() && cita.estado === 'Cancelada') {
+                            <button aria-label="Eliminar cita" title="Eliminar" (click)="onDelete(cita);"
+                                class="flex content-center items-center focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-2 py-1 cursor-pointer">
+                                <mat-icon>delete</mat-icon></button>
+                            }
+                        </div>
+                    </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns();"></tr>
+            </table>
+
+            @if (!srvCita.citas.isLoading() && dataSource().length === 0 && !errorListado()) {
+            <p class="p-4 text-center text-gray-600">No hay citas para mostrar.</p>
+            }
+
+            <mat-paginator [length]="totalCitas()" [pageIndex]="pageIndex()" [pageSize]="pageSize()"
+                [pageSizeOptions]="opcionesPagina" (page)="onPage($event)" showFirstLastButtons
+                aria-label="Seleccionar página de citas">
+            </mat-paginator>
+
+        </mat-card-content>
+    </div>
+    <mat-card-footer class="flex justify-end p-3">
+        <button matFab extended (click)="toggleFilterPanel()" class="mr-2">
+            {{ panelFilterState() ? 'Ocultar filtro' : 'Filtrar' }}
+            <mat-icon>filter_list</mat-icon></button>
+    </mat-card-footer>
+</mat-card>
+
+@if (srvCita.citas.isLoading()) { <p>Cargando...</p> }
