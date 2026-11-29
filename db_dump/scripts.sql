@@ -62,7 +62,9 @@ CREATE TABLE citas (
     FOREIGN KEY (paciente_id) REFERENCES pacientes(id),
     FOREIGN KEY (medico_id) REFERENCES medicos(id),
     -- evita dos citas programadas del mismo médico a la misma hora (incluso con peticiones simultáneas)
-    UNIQUE KEY uq_cita_medico_horario (medico_id, fecha_hora, slot_activo)
+    UNIQUE KEY uq_cita_medico_horario (medico_id, fecha_hora, slot_activo),
+    -- evita dos citas programadas del mismo paciente a la misma hora (RN-03)
+    UNIQUE KEY uq_cita_paciente_horario (paciente_id, fecha_hora, slot_activo)
 );
 
 -- Procedimiento Almacenado: Agendar Cita con validación
@@ -138,3 +140,46 @@ insert into especialidades (nombre) values ('Pediatría');
 -- values (1, 'Dr. Juan Pérez', 'LIC12345', '555-1234'),
 --        (2, 'Dra. María López', 'LIC67890', '555-5678'),
 --       (3, 'Dr. Carlos Gómez', 'LIC54321', '555-9876');
+
+-- Usuarios de prueba (contraseña de todos: Prueba2026!)
+INSERT INTO usuarios (username, password, rol_id) VALUES
+    ('admin1',     '$2y$12$FpRTr1U5VgpY6bQ50eCqOumiRMDuVnpoMBMkXicvofUulLA6Vaq/i', 1),
+    ('medico1',    '$2y$12$FpRTr1U5VgpY6bQ50eCqOumiRMDuVnpoMBMkXicvofUulLA6Vaq/i', 2),
+    ('medico2',    '$2y$12$FpRTr1U5VgpY6bQ50eCqOumiRMDuVnpoMBMkXicvofUulLA6Vaq/i', 2),
+    ('paciente1',  '$2y$12$FpRTr1U5VgpY6bQ50eCqOumiRMDuVnpoMBMkXicvofUulLA6Vaq/i', 3),
+    ('paciente2',  '$2y$12$FpRTr1U5VgpY6bQ50eCqOumiRMDuVnpoMBMkXicvofUulLA6Vaq/i', 3);
+
+INSERT INTO administradores (usuario_id, nombre_completo)
+SELECT id, 'Administrador Prueba' FROM usuarios WHERE username = 'admin1';
+
+INSERT INTO medicos (usuario_id, especialidad_id, nombre_completo, licencia, telefono)
+SELECT id, 1, 'Medico Prueba Uno', 'LIC-PRUEBA-1', '8888-0001' FROM usuarios WHERE username = 'medico1';
+INSERT INTO medicos (usuario_id, especialidad_id, nombre_completo, licencia, telefono)
+SELECT id, 2, 'Medico Prueba Dos', 'LIC-PRUEBA-2', '8888-0003' FROM usuarios WHERE username = 'medico2';
+
+INSERT INTO pacientes (usuario_id, cedula, nombre_completo, fecha_nacimiento, telefono)
+SELECT id, '101110111', 'Paciente Prueba Uno', '1995-05-10', '8888-0002' FROM usuarios WHERE username = 'paciente1';
+INSERT INTO pacientes (usuario_id, cedula, nombre_completo, fecha_nacimiento, telefono)
+SELECT id, '202220222', 'Paciente Prueba Dos', '1990-03-15', '8888-0004' FROM usuarios WHERE username = 'paciente2';
+
+-- Citas de ejemplo en los tres estados. Las fechas son relativas a la fecha de carga para que
+-- las futuras sigan siendo futuras (RN-01).
+INSERT INTO citas (paciente_id, medico_id, fecha_hora, estado, motivo)
+SELECT p.id, m.id, DATE_FORMAT(NOW() + INTERVAL 10 DAY, '%Y-%m-%d 10:00:00'), 'Programada', 'Control general'
+FROM pacientes p, medicos m WHERE p.cedula = '101110111' AND m.licencia = 'LIC-PRUEBA-1';
+
+INSERT INTO citas (paciente_id, medico_id, fecha_hora, estado, motivo)
+SELECT p.id, m.id, DATE_FORMAT(NOW() + INTERVAL 11 DAY, '%Y-%m-%d 09:00:00'), 'Programada', NULL
+FROM pacientes p, medicos m WHERE p.cedula = '202220222' AND m.licencia = 'LIC-PRUEBA-1';
+
+INSERT INTO citas (paciente_id, medico_id, fecha_hora, estado, motivo)
+SELECT p.id, m.id, DATE_FORMAT(NOW() - INTERVAL 10 DAY, '%Y-%m-%d 09:00:00'), 'Programada', 'Cita pasada: el médico puede marcarla como atendida'
+FROM pacientes p, medicos m WHERE p.cedula = '101110111' AND m.licencia = 'LIC-PRUEBA-2';
+
+INSERT INTO citas (paciente_id, medico_id, fecha_hora, estado, motivo)
+SELECT p.id, m.id, DATE_FORMAT(NOW() - INTERVAL 20 DAY, '%Y-%m-%d 14:00:00'), 'Completada', 'Consulta realizada'
+FROM pacientes p, medicos m WHERE p.cedula = '202220222' AND m.licencia = 'LIC-PRUEBA-2';
+
+INSERT INTO citas (paciente_id, medico_id, fecha_hora, estado, motivo)
+SELECT p.id, m.id, DATE_FORMAT(NOW() + INTERVAL 15 DAY, '%Y-%m-%d 11:00:00'), 'Cancelada', 'Cancelada por el paciente'
+FROM pacientes p, medicos m WHERE p.cedula = '202220222' AND m.licencia = 'LIC-PRUEBA-1';
