@@ -38,6 +38,8 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Paciente::class . ':delete');
     });
     $api->group('/citas', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/filter/{offset}/{limit}', Citas::class . ':filter');
+        $endpoint->get('/{id:[0-9]+}', Citas::class . ':readOne');
         $endpoint->get('/paciente/{id}', Citas::class . ':readPaciente');
         $endpoint->get('/medico/{id}', Citas::class . ':readMedico');
         $endpoint->post('', Citas::class . ':create');
@@ -53,5 +55,9 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->post('', Administrador::class . ':create');
         $endpoint->put('/{id}', Administrador::class . ':update');
         $endpoint->delete('/{id}', Administrador::class . ':delete');
+    });
+
+    $api->group('/usuarios', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/{id}/perfil', Usuario::class . ':perfil');
     });
 });
