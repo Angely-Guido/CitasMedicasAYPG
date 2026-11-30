@@ -15,6 +15,7 @@ import { AuthService } from '../../shared/services/auth.service';
 import { AdministradorCreateInput, AdministradorModel } from '../../shared/models/administrador-model';
 import { FrmAdministrador } from '../forms/frm-administrador/frm-administrador';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
+import { FrmResetPassword } from '../forms/frm-reset-password/frm-reset-password';
 
 type FilterForm = {
   nombre: string;
@@ -162,6 +163,16 @@ export class AdminComponent implements OnInit {
   esMiFila(admin: AdministradorModel): boolean {
     return String(admin.usuario_id) === String(this.srvAuth.userActualS().id);
   }
+
+  onResetPassw(admin: AdministradorModel) {
+    this.dialog.open(FrmResetPassword, {
+      width: '50vw',
+      maxWidth: '30rem',
+      data: { usuarioId: admin.usuario_id, nombre: admin.nombre_completo },
+      disableClose: true
+    });
+  }
+
   onFilterClose() {
     this.resetearFiltro();
     this.panelFilterState.set(false);

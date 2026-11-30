@@ -52,6 +52,10 @@
                                 [disabled]="esMiFila(element)"
                                 [title]="esMiFila(element) ? 'No puede eliminarse a sí mismo' : 'Eliminar'"
                                 class="flex content-center items-center focus:outline-none text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:ring-red-300 font-medium rounded-lg text-sm px-2 py-1 dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-800 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"><mat-icon>delete</mat-icon></button>
+                                <button aria-label="Restablecer contraseña" (click)="onResetPassw(element);"
+                                [disabled]="esMiFila(element)"
+                                [title]="esMiFila(element) ? 'Use Cambiar contraseña en el menú de usuario' : 'Restablecer contraseña'"
+                                class="flex content-center items-center focus:outline-none text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-2 py-1 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"><mat-icon>key</mat-icon></button>
                         </div>
                     </td>
                 </ng-container>

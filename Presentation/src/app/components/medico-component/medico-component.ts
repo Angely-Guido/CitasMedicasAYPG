@@ -9,6 +9,7 @@ import { MedicoCreateInput, MedicoModel } from '../../shared/models/medico-model
 import { FrmMedico } from '../forms/frm-medico/frm-medico';
 import { MatDialogModule, MatDialog } from '@angular/material/dialog';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
+import { FrmResetPassword } from '../forms/frm-reset-password/frm-reset-password';
 import { PrintService } from '../../shared/services/print.service';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -178,9 +179,17 @@ export class MedicoComponent implements OnInit {
     // Implementar la lógica para eliminar el cliente
     console.log('Eliminar cliente:', medico);
   }
-  onResetPassw(medico: number) {
-    // Implementar la lógica para restablecer la contraseña del cliente
-    console.log('Restablecer contraseña del cliente:', medico);
+  onResetPassw(id: number) {
+    const medico = this.dataSource().find((m) => m.id === id);
+    if (medico?.usuario_id === undefined) {
+      return;
+    }
+    this.dialog.open(FrmResetPassword, {
+      width: '50vw',
+      maxWidth: '30rem',
+      data: { usuarioId: medico.usuario_id, nombre: medico.nombre_completo },
+      disableClose: true
+    });
   }
   onPrint(): void {
     const columnas = ['Id', 'Nombre', 'Especialidad', 'Licencia', 'Teléfono'];
