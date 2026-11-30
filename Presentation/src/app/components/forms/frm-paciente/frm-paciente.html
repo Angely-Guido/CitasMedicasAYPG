@@ -1,0 +1,96 @@
+<h2 mat-dialog-title class="py-5! text-center font-bold!">{{ titulo }}</h2>
+<mat-divider class="border-2"></mat-divider>
+
+<mat-dialog-content>
+    @if (info) {
+    <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 py-4">
+        <dt class="font-bold">Cédula</dt>
+        <dd>{{ paciente?.cedula }}</dd>
+        <dt class="font-bold">Nombre completo</dt>
+        <dd>{{ paciente?.nombre_completo }}</dd>
+        <dt class="font-bold">Fecha de nacimiento</dt>
+        <dd>{{ paciente?.fecha_nacimiento }}</dd>
+        <dt class="font-bold">Teléfono</dt>
+        <dd>{{ paciente?.telefono || 'Sin teléfono' }}</dd>
+    </dl>
+    } @else {
+    <form id="frmPaciente" [formRoot]="frmPaciente" class="grid gap-4 py-2">
+        @if (isEditing) {
+        <p class="pt-2">Cédula: <strong>{{ paciente?.cedula }}</strong></p>
+        } @else {
+        <mat-form-field appearance="outline">
+            <mat-label>Cédula</mat-label>
+            <input matInput placeholder="9 dígitos o DIMEX de 12" [formField]="frmPaciente.cedula" />
+            @if (frmPaciente.cedula().touched() && frmPaciente.cedula().invalid()) {
+            @for(error of frmPaciente.cedula().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+        }
+
+        <mat-form-field appearance="outline">
+            <mat-label>Nombre completo</mat-label>
+            <input matInput placeholder="Nombre del paciente" [formField]="frmPaciente.nombre_completo" />
+            @if (frmPaciente.nombre_completo().touched() && frmPaciente.nombre_completo().invalid()) {
+            @for(error of frmPaciente.nombre_completo().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Fecha de nacimiento</mat-label>
+            <input matInput type="date" [formField]="frmPaciente.fecha_nacimiento" />
+            @if (frmPaciente.fecha_nacimiento().touched() && frmPaciente.fecha_nacimiento().invalid()) {
+            @for(error of frmPaciente.fecha_nacimiento().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Teléfono</mat-label>
+            <input matInput placeholder="9999-9999" [formField]="frmPaciente.telefono" />
+            @if (frmPaciente.telefono().touched() && frmPaciente.telefono().invalid()) {
+            @for(error of frmPaciente.telefono().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        @if (!isEditing) {
+        <mat-form-field appearance="outline">
+            <mat-label>Usuario</mat-label>
+            <input matInput placeholder="Nombre de usuario" [formField]="frmPaciente.username" />
+            @if (frmPaciente.username().touched() && frmPaciente.username().invalid()) {
+            @for(error of frmPaciente.username().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Contraseña</mat-label>
+            <input matInput type="password" placeholder="Contraseña" [formField]="frmPaciente.password" />
+            @if (frmPaciente.password().touched() && frmPaciente.password().invalid()) {
+            @for(error of frmPaciente.password().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+            }
+            }
+        </mat-form-field>
+        }
+    </form>
+    }
+</mat-dialog-content>
+
+<mat-divider class="border-2"></mat-divider>
+<mat-dialog-actions align="end">
+    @if (info) {
+    <button mat-flat-button type="button" [mat-dialog-close]="false">Cerrar</button>
+    } @else {
+    <button mat-button type="button" [mat-dialog-close]="false">Cancelar</button>
+    <button mat-flat-button color="primary" type="submit" form="frmPaciente"
+        [disabled]="frmPaciente().invalid()">Guardar</button>
+    }
+</mat-dialog-actions>
